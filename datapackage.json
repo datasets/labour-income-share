@@ -1,0 +1,209 @@
+{
+  "name": "labour-income-share",
+  "title": "Labour income share of GDP by country",
+  "description": "The share of each country's GDP that goes to workers as pay (including the self-employed's labour income), every year since 2004, ILO estimates for 189 countries and territories and world regions. In the US it fell from 62% in 2004 to 55% in 2024; worldwide from 54% to 52.5%.",
+  "keywords": [
+    "labour share",
+    "labor income share",
+    "wage share of gdp",
+    "ilo modelled estimates",
+    "functional income distribution",
+    "workers share of income"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0. Source: International Labour Organization, ILOSTAT.",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "ILOSTAT, Labour income share as a percent of GDP, ILO modelled estimates (LAP_2GDP_NOC_RT_A)",
+      "path": "https://rplumber.ilo.org/data/indicator/?id=LAP_2GDP_NOC_RT_A&format=.csv"
+    },
+    {
+      "title": "ILOSTAT",
+      "path": "https://ilostat.ilo.org/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 430,
+    "gate": {
+      "resources": {
+        "share": {
+          "minRows": 6000,
+          "key": [
+            "ref_area",
+            "year"
+          ]
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/labour-income-share.csv",
+      "name": "share",
+      "title": "Labour income share of GDP by country and region, 2004 onwards (ILO modelled estimates)",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "ref_area",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year."
+          },
+          {
+            "name": "ref_area",
+            "type": "string",
+            "description": "ILO area code: generally ISO 3166-1 alpha-3 (exceptions such as CHA, Channel Islands), or an ILO aggregate code (X01 World, X05 high income, ...)."
+          },
+          {
+            "name": "area",
+            "type": "string",
+            "description": "Country or region, as ILOSTAT names it."
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "description": "country or aggregate.",
+            "constraints": {
+              "enum": [
+                "country",
+                "aggregate"
+              ]
+            }
+          },
+          {
+            "name": "labour_income_share_pct",
+            "type": "number",
+            "description": "Labour income share: total labour income (employee compensation plus an estimate of the labour income of the self-employed) as a percent of GDP.",
+            "unit": "percent"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "ILO observation status: imputed, model-based extrapolation, or empty where the ILO supplies no flag."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "trend",
+      "title": "Workers' share of US GDP fell from 62% to 55% in two decades; worldwide it slipped to 52.5%",
+      "description": "Labour income share as a percent of GDP, ILO modelled estimates, 2004-2024, for the world, the US, Germany, China and India. Later years, mostly ILO projections, are in the data but not shown.",
+      "resources": [
+        "share"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": {
+              "field": "ref_area",
+              "oneOf": [
+                "X01",
+                "USA",
+                "DEU",
+                "CHN",
+                "IND"
+              ]
+            }
+          },
+          {
+            "calculate": "toNumber(datum.year)",
+            "as": "y"
+          },
+          {
+            "filter": "datum.y <= 2024"
+          },
+          {
+            "calculate": "toNumber(datum.labour_income_share_pct)",
+            "as": "s"
+          },
+          {
+            "calculate": "{'X01':'World','USA':'United States','DEU':'Germany','CHN':'China','IND':'India'}[datum.ref_area]",
+            "as": "label"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "strokeWidth": 2,
+          "point": {
+            "size": 12
+          }
+        },
+        "encoding": {
+          "x": {
+            "field": "y",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+              "labelAngle": 0,
+              "labelExpr": "datum.label % 4 === 0 ? datum.label : ''"
+            }
+          },
+          "y": {
+            "field": "s",
+            "type": "quantitative",
+            "title": "Labour income share of GDP (%)",
+            "scale": {
+              "zero": false
+            }
+          },
+          "color": {
+            "field": "label",
+            "type": "nominal",
+            "title": null,
+            "sort": [
+              "Germany",
+              "India",
+              "United States",
+              "World",
+              "China"
+            ],
+            "scale": {
+              "range": [
+                "#7c3aed",
+                "#2563eb",
+                "#b91c1c",
+                "#111827",
+                "#9ca3af"
+              ]
+            }
+          },
+          "tooltip": [
+            {
+              "field": "label",
+              "title": "Area"
+            },
+            {
+              "field": "y",
+              "title": "Year"
+            },
+            {
+              "field": "s",
+              "title": "% of GDP",
+              "format": ".1f"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
