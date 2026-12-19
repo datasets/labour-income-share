@@ -1,4 +1,4 @@
-The share of each country's GDP that goes to workers as pay (including the self-employed's labour income), every year since 2004, ILO estimates for 189 countries and territories (coverage varies) and world regions. In the US it fell from 62% in 2004 to 55% in 2024; worldwide from 54% to 52.5%. From the International Labour Organization, updated annually.
+Workers' share of US GDP fell from 62% in 2004 to 55% in 2024; worldwide it slipped from 54% to 52.5%. This dataset gives the share of each country's GDP that goes to workers as pay (including the self-employed's labour income), every year since 2004: ILO estimates for 189 countries and territories and world regions.
 
 ## What stands out
 
